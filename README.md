@@ -158,7 +158,7 @@ categories 1 ──< N restaurants 1 ──< N reviews >── 1 users
   - Pranohen vetëm JPG dhe PNG deri në 5 MB. Lloji kontrollohet nga përmbajtja me `getimagesize()`, jo nga emri i skedarit.
   - Ruhen me emër të rastësishëm.
   - `.htaccess` ndalon ekzekutimin e PHP-së te `uploads/`.
-- **Linku i adminit:** në hosting admini kyçet vetëm nga `admin_login.php#ADMIN_KEY`, me email dhe fjalëkalim. Linku i plotë kopjohet te paneli, **Linku i hyrjes**. Ndryshimi i çelësit i mbyll të gjitha sesionet e adminit.
+- **Linku i adminit:** në hosting admini hyn vetëm me linkun `admin_login.php#ADMIN_KEY`, pa email dhe fjalëkalim. Kush e ka linkun është admin, prandaj çelësi duhet të jetë i gjatë dhe i rastësishëm. Linku i plotë kopjohet te paneli, **Linku i hyrjes**. Ndryshimi i çelësit i mbyll të gjitha sesionet e adminit.
 - **Kufiri i provave:** pas 8 provave të gabuara për një llogari, hyrja bllokohet 15 minuta.
 - **Sesioni dhe header-at:** cookie me `HttpOnly` dhe `SameSite=Lax`, plus `X-Frame-Options: DENY` dhe `X-Content-Type-Options: nosniff`.
 

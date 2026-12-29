@@ -1,18 +1,18 @@
 // Linku i adminit ka çelësin pas shenjës #. Kjo pjesë nuk dërgohet te serveri si adresë,
-// prandaj nuk mbetet në regjistrat e tij; formulari e dërgon vetëm te hyrja.
+// prandaj nuk mbetet në regjistrat e tij; dërgohet vetëm nga formulari i hyrjes.
 (function () {
-    var field = document.getElementById('admin-key');
-    if (field) {
-        var fill = function () {
+    var form = document.getElementById('admin-form');
+    if (form && form.dataset.auto) {
+        var enter = function () {
             var key = '';
             try { key = decodeURIComponent(location.hash.slice(1)); } catch (error) { key = ''; }
-            if (key) {
-                field.value = key;
-                document.getElementById('admin-key-row').hidden = true;
+            if (key && key !== 'main') {
+                document.getElementById('admin-key').value = key;
+                form.submit();
             }
         };
-        fill();
-        window.addEventListener('hashchange', fill);
+        enter();
+        window.addEventListener('hashchange', enter);
     }
 
     var button = document.getElementById('copy-link');

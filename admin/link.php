@@ -15,7 +15,7 @@ admin_header('Linku i hyrjes', 'link');
     <?php if ($link === ''): ?>
         <p>Në kompjuterin lokal hyhet nga faqja e zakonshme e hyrjes.</p>
     <?php else: ?>
-        <p>Admini kyçet vetëm nga ky link, me email dhe fjalëkalim. Ruaje dhe mos ia jep askujt.</p>
+        <p>Ky link të fut direkt në panel, pa email dhe pa fjalëkalim. <strong>Kushdo që e ka, është admin</strong>, prandaj mos ia jep askujt.</p>
         <label class="field">
             <span>Linku yt</span>
             <input type="password" id="admin-link" value="<?= e($link) ?>" autocomplete="off" readonly>

@@ -33,7 +33,7 @@ legal_header('Politika e privatësisë', 'Këtu shpjegohet cilat të dhëna i mb
 </ul>
 
 <h2>5. Si i mbrojmë</h2>
-<p>Faqja punon vetëm me HTTPS, fjalëkalimet ruhen të koduara, provat e hyrjes janë të kufizuara dhe paneli i adminit kërkon edhe një çelës sekret. Megjithatë, asnjë faqe nuk është plotësisht e sigurt.</p>
+<p>Faqja punon vetëm me HTTPS, fjalëkalimet ruhen të koduara, provat e hyrjes janë të kufizuara dhe paneli i adminit hapet vetëm me një çelës sekret. Megjithatë, asnjë faqe nuk është plotësisht e sigurt.</p>
 
 <h2>6. Të drejtat e tua</h2>
 <p>Mund të kërkosh t'i shohësh të dhënat e tua, t'i korrigjosh, t'i fshish, t'i marrësh në kopje, si dhe ta kufizosh ose ta kundërshtosh përdorimin e tyre. Vlerësimet i ndryshon dhe i fshin vetë te <strong>Vlerësimet e mia</strong>. Për të tjerat, na shkruaj te kontakti më lart.</p>

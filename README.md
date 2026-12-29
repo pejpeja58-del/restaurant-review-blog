@@ -74,6 +74,7 @@ restaurant-review-blog/
 ├── restaurant.php       Detajet, vlerësimet e miratuara, forma e vlerësimit
 ├── blog.php, post.php   Blogu (vetëm artikujt e publikuar)
 ├── register.php, login.php, logout.php
+├── kushtet.php, privatesia.php, cookies.php  Faqet ligjore
 ├── my_reviews.php       Vlerësimet e përdoruesit me statusin e tyre
 ├── review_delete.php    Fshirja e vlerësimit të vet
 ├── admin_login.php      Hyrja e adminit me linkun e fshehtë (vetëm në hosting)

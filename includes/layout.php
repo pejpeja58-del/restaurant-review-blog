@@ -62,6 +62,11 @@ function page_footer(): void
     <div class="wrap">
         <p><strong><?= e(config('site_name', 'Sofra')) ?></strong> · Projekt studentor (Project Task 07).
            Restorantet, përdoruesit dhe vlerësimet janë fiktive.</p>
+        <nav class="legal-links" aria-label="Informata ligjore">
+            <a href="<?= e(url('kushtet.php')) ?>">Kushtet e përdorimit</a>
+            <a href="<?= e(url('privatesia.php')) ?>">Privatësia</a>
+            <a href="<?= e(url('cookies.php')) ?>">Cookies</a>
+        </nav>
     </div>
 </footer>
 </body>

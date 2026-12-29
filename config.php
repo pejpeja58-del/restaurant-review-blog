@@ -25,5 +25,8 @@ return [
     // vendose si "secret" ADMIN_KEY te Wasmer. Mos e shkruaj kurrë këtu ose në GitHub.
     'admin_key' => $env('ADMIN_KEY', ''),
 
+    // Email-i publik i kontaktit te faqet ligjore (opsionale).
+    'contact_email' => $env('CONTACT_EMAIL', ''),
+
     'site_name' => $env('SITE_NAME', 'Sofra'),
 ];

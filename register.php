@@ -81,6 +81,8 @@ page_header('Regjistrohu', 'register');
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Krijo llogarinë</button>
             </div>
+            <p class="hint">Duke krijuar llogari, i pranon <a href="kushtet.php">Kushtet e përdorimit</a>.
+               Si i përdorim të dhënat, lexo te <a href="privatesia.php">Politika e privatësisë</a>.</p>
         </form>
         <p class="form-foot">Ke llogari? <a href="login.php<?= $next !== '' ? '?next=' . e(rawurlencode($next)) : '' ?>">Hyr këtu</a></p>
     </div>

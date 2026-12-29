@@ -1101,3 +1101,43 @@ textarea {
         transition: none;
     }
 }
+
+/* Faqet ligjore */
+.legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.75rem;
+}
+
+.legal h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.3rem;
+}
+
+.legal ul {
+    padding-left: 1.25rem;
+}
+
+.legal li {
+    margin-bottom: 0.4rem;
+}
+
+.legal .table-scroll {
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+
+.legal table {
+    width: 100%;
+    min-width: 30rem;
+    border-collapse: collapse;
+}
+
+.legal th,
+.legal td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}

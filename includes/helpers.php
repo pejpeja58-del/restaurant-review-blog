@@ -52,6 +52,13 @@ function url(string $path): string
     return str_repeat('../', substr_count(script_path(), '/')) . $path;
 }
 
+// Stilet dhe skriptet marrin një shenjë nga përmbajtja e tyre, që pas një përditësimi
+// shfletuesi të mos përdorë versionin e vjetër.
+function asset(string $path): string
+{
+    return url($path) . '?v=' . substr((string) md5_file(APP_ROOT . '/' . $path), 0, 8);
+}
+
 function current_path(): string
 {
     $query = (string) ($_SERVER['QUERY_STRING'] ?? '');

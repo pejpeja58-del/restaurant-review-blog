@@ -91,5 +91,5 @@ admin_header('Siguria', 'link');
         </section>
     <?php endif; ?>
 </div>
-<script src="link.js"></script>
+<script src="<?= e(asset('admin/link.js')) ?>"></script>
 <?php admin_footer(); ?>

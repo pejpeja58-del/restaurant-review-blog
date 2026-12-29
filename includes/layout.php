@@ -16,7 +16,7 @@ function page_header(string $title, string $active = ''): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> | <?= e($site) ?></title>
-    <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
 </head>
 <body>
 <a class="skip-link" href="#main">Kalo te përmbajtja</a>

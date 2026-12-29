@@ -21,8 +21,8 @@ function admin_header(string $title, string $active = ''): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title><?= e($title) ?> | Paneli i adminit</title>
-    <link rel="stylesheet" href="<?= e(url('css/style.css')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/admin.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>">
 </head>
 <body>
 <a class="skip-link" href="#main">Kalo te përmbajtja</a>

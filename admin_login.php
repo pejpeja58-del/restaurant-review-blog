@@ -54,5 +54,5 @@ page_header('Hyrja e adminit');
         </form>
     </div>
 </main>
-<script src="admin/link.js"></script>
+<script src="<?= e(asset('admin/link.js')) ?>"></script>
 <?php page_footer(); ?>

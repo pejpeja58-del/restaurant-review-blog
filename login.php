@@ -62,6 +62,8 @@ page_header('Hyr', 'login');
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Hyr</button>
             </div>
+            <p class="hint">Vlejnë <a href="kushtet.php">Kushtet e përdorimit</a>,
+               <a href="privatesia.php">Politika e privatësisë</a> dhe <a href="cookies.php">Cookies</a>.</p>
         </form>
         <p class="form-foot">Nuk ke llogari? <a href="register.php<?= $next !== '' ? '?next=' . e(rawurlencode($next)) : '' ?>">Regjistrohu falas</a></p>
     </div>

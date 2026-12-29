@@ -39,6 +39,10 @@ if (is_post()) {
         $errors[] = 'Dy fjalëkalimet nuk janë të njëjta.';
     }
 
+    if (($_POST['terms'] ?? '') !== '1') {
+        $errors[] = 'Për të krijuar llogari duhet t\'i pranosh Kushtet e përdorimit.';
+    }
+
     if (!$errors) {
         // Regjistrimi publik krijon gjithmonë rolin "user". Admini krijohet vetëm nga databaza.
         db_run(
@@ -78,11 +82,15 @@ page_header('Regjistrohu', 'register');
                 <span>Përsërite fjalëkalimin</span>
                 <input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required>
             </label>
+            <label class="check">
+                <input type="checkbox" name="terms" value="1"<?= ($_POST['terms'] ?? '') === '1' ? ' checked' : '' ?> required>
+                <span>I pranoj <a href="kushtet.php" target="_blank">Kushtet e përdorimit</a></span>
+            </label>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Krijo llogarinë</button>
             </div>
-            <p class="hint">Duke krijuar llogari, i pranon <a href="kushtet.php">Kushtet e përdorimit</a>.
-               Si i përdorim të dhënat, lexo te <a href="privatesia.php">Politika e privatësisë</a>.</p>
+            <p class="hint">Si i përdorim të dhënat: <a href="privatesia.php" target="_blank">Politika e privatësisë</a>
+               dhe <a href="cookies.php" target="_blank">Cookies</a>.</p>
         </form>
         <p class="form-foot">Ke llogari? <a href="login.php<?= $next !== '' ? '?next=' . e(rawurlencode($next)) : '' ?>">Hyr këtu</a></p>
     </div>

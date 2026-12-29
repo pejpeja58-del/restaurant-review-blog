@@ -49,19 +49,19 @@ def image_bytes(fmt, size=(400, 300)):
 # 1. Regjistrimi dhe hyrja
 guest = requests.Session()
 r = post(guest, 'register.php', {'name': 'Test Përdorues', 'email': 'Test@Demo.test',
-                                  'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1'})
+                                  'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1', 'terms': '1'})
 check('Regjistrimi krijon llogari dhe e kyç përdoruesin', 'Test Përdorues' in r.text and 'Vlerësimet e mia' in r.text)
 check('Regjistrimi publik krijon vetëm rolin user', sql("SELECT role FROM users WHERE email='test@demo.test'") == 'user')
 check('Fjalëkalimi ruhet si hash', sql("SELECT password FROM users WHERE email='test@demo.test'").startswith('$2y$'))
 s2 = requests.Session()
-r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'test@demo.test', 'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1'})
+r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'test@demo.test', 'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1', 'terms': '1'})
 check('Email-i i përsëritur refuzohet', 'Ekziston tashmë një llogari me këtë email.' in r.text)
-r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'tjeter@demo.test', 'password': 'shkurt', 'password_confirm': 'shkurt'})
+r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'tjeter@demo.test', 'password': 'shkurt', 'password_confirm': 'shkurt', 'terms': '1'})
 check('Fjalëkalimi i shkurtër refuzohet', 'së paku 8 shenja' in r.text)
-r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'jo-email', 'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1'})
+r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'jo-email', 'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1', 'terms': '1'})
 check('Email-i i pavlefshëm refuzohet', 'email të vlefshme' in r.text)
 r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'admin2@demo.test', 'password': 'fjalekalim1',
-                              'password_confirm': 'fjalekalim1', 'role': 'admin'})
+                              'password_confirm': 'fjalekalim1', 'terms': '1', 'role': 'admin'})
 check('Fusha "role" e shtuar në formular injorohet', sql("SELECT role FROM users WHERE email='admin2@demo.test'") == 'user')
 
 _, r = login('admin@demo.test', 'gabim')

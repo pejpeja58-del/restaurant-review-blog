@@ -393,3 +393,19 @@ a.stat:hover {
         margin-bottom: 0.5rem;
     }
 }
+
+.security .panel {
+    margin-bottom: 1.25rem;
+}
+
+.security .panel h2 {
+    margin-top: 0;
+}
+
+.security .panel .flash {
+    margin-bottom: 1rem;
+}
+
+.security code {
+    overflow-wrap: anywhere;
+}

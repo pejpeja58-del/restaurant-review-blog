@@ -2,6 +2,9 @@
 
 ini_set('default_charset', 'UTF-8');
 ini_set('display_errors', '0');
+// Regjistri i gabimeve të mos përmbajë vlerat e funksioneve, p.sh. një fjalëkalim.
+ini_set('zend.exception_ignore_args', '1');
+header_remove('X-Powered-By');
 
 define('APP_ROOT', dirname(__DIR__));
 
@@ -16,7 +19,9 @@ set_exception_handler(function (Throwable $error): void {
     if (!headers_sent()) {
         http_response_code(500);
     }
-    echo 'Ndodhi një gabim në server. Nëse sapo e instalove projektin, kontrollo config.php dhe a është importuar database.sql.';
+    echo is_hosted()
+        ? 'Ndodhi një gabim në server. Provo përsëri pas pak.'
+        : 'Ndodhi një gabim në server. Nëse sapo e instalove projektin, kontrollo config.php dhe a është importuar database.sql.';
 });
 
 // Escaping për çdo tekst që shfaqet në HTML.
@@ -96,6 +101,18 @@ function format_date(?string $value): string
     $time = $value ? strtotime($value) : false;
 
     return $time ? date('d.m.Y', $time) : '';
+}
+
+// Koha e saktë në orën e Kosovës, nga sekondat që ruhen në databazë.
+function format_time(int $seconds): string
+{
+    try {
+        return (new DateTimeImmutable('@' . $seconds))
+            ->setTimezone(new DateTimeZone('Europe/Belgrade'))
+            ->format('d.m.Y, H:i');
+    } catch (Exception $error) {
+        return gmdate('d.m.Y, H:i', $seconds) . ' UTC';
+    }
 }
 
 function format_rating($value): string

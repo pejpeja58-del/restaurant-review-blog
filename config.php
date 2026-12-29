@@ -21,8 +21,9 @@ return [
     // sepse disku i serverit zbrazet me çdo deploy.
     'hosted'  => $hosted ? '1' : '',
 
-    // Çelësi sekret i adminit (së paku 16 shenja). Në hosting është i detyrueshëm:
-    // vendose si "secret" ADMIN_KEY te Wasmer. Mos e shkruaj kurrë këtu ose në GitHub.
+    // Çelësi për hyrjen e parë të adminit në hosting (së paku 16 shenja). Vendose si "secret"
+    // ADMIN_KEY te Wasmer, jo këtu ose në GitHub. Pasi krijon linkun tënd te paneli → Siguria,
+    // kjo vlerë nuk pranohet më. Ndërroje vetëm nëse e humb linkun.
     'admin_key' => $env('ADMIN_KEY', ''),
 
     // Email-i publik i kontaktit te faqet ligjore (opsionale).

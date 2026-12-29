@@ -5,16 +5,6 @@ class DbSessionStore implements SessionHandlerInterface, SessionUpdateTimestampH
 {
     public function open(string $path, string $name): bool
     {
-        db()->exec(
-            'CREATE TABLE IF NOT EXISTS sessions (
-                id         VARCHAR(128) NOT NULL,
-                data       MEDIUMBLOB   NOT NULL,
-                updated_at INT UNSIGNED NOT NULL,
-                PRIMARY KEY (id),
-                KEY idx_sessions_updated (updated_at)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
-        );
-
         return true;
     }
 
@@ -25,13 +15,20 @@ class DbSessionStore implements SessionHandlerInterface, SessionUpdateTimestampH
 
     public function read(string $id): string
     {
-        $data = db_value('SELECT data FROM sessions WHERE id = ? AND updated_at > ?', [$id, $this->oldest()]);
+        $data = with_table(
+            fn () => db_value('SELECT data FROM sessions WHERE id = ? AND updated_at > ?', [$id, $this->oldest()]),
+            [$this, 'createTable']
+        );
 
         return $data === false ? '' : (string) $data;
     }
 
     public function write(string $id, string $data): bool
     {
+        // Vizitorët që vetëm shfletojnë nuk kanë çka të ruajnë. Pa këtë, çdo robot do ta mbushte databazën.
+        if ($data === '') {
+            return $this->destroy($id);
+        }
         db_run(
             'INSERT INTO sessions (id, data, updated_at) VALUES (?, ?, ?)
              ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at)',
@@ -56,12 +53,28 @@ class DbSessionStore implements SessionHandlerInterface, SessionUpdateTimestampH
     // Kërkohet nga session.use_strict_mode: ID-të që nuk i ka krijuar serveri refuzohen.
     public function validateId(string $id): bool
     {
-        return db_value('SELECT 1 FROM sessions WHERE id = ? AND updated_at > ?', [$id, $this->oldest()]) !== false;
+        return with_table(
+            fn () => db_value('SELECT 1 FROM sessions WHERE id = ? AND updated_at > ?', [$id, $this->oldest()]),
+            [$this, 'createTable']
+        ) !== false;
     }
 
     public function updateTimestamp(string $id, string $data): bool
     {
         return $this->write($id, $data);
+    }
+
+    public function createTable(): void
+    {
+        db()->exec(
+            'CREATE TABLE IF NOT EXISTS sessions (
+                id         VARCHAR(128) NOT NULL,
+                data       MEDIUMBLOB   NOT NULL,
+                updated_at INT UNSIGNED NOT NULL,
+                PRIMARY KEY (id),
+                KEY idx_sessions_updated (updated_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+        );
     }
 
     private function oldest(): int

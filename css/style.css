@@ -595,7 +595,7 @@ textarea {
     font-weight: 700;
 }
 
-/* Yjet: mbushja vjen nga --rating (0–5) */
+/* Yjet: mbushja vjen nga --rating (0–5), që e vendosin klasat r-0 deri r-50 në fund të skedarit */
 
 .stars {
     display: inline-block;
@@ -1141,3 +1141,95 @@ textarea {
     text-align: left;
     vertical-align: top;
 }
+
+/* Fusha e fshehur kundër robotëve te regjistrimi */
+.trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.page-intro + .panel {
+    margin-top: 1.25rem;
+}
+
+a.nav-user {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+/* Vlerat e yjeve dhe të shiritave si klasa: politika e sigurisë (CSP) nuk lejon stile brenda HTML-së */
+.r-0 { --rating: 0; }
+.r-1 { --rating: 0.1; }
+.r-2 { --rating: 0.2; }
+.r-3 { --rating: 0.3; }
+.r-4 { --rating: 0.4; }
+.r-5 { --rating: 0.5; }
+.r-6 { --rating: 0.6; }
+.r-7 { --rating: 0.7; }
+.r-8 { --rating: 0.8; }
+.r-9 { --rating: 0.9; }
+.r-10 { --rating: 1; }
+.r-11 { --rating: 1.1; }
+.r-12 { --rating: 1.2; }
+.r-13 { --rating: 1.3; }
+.r-14 { --rating: 1.4; }
+.r-15 { --rating: 1.5; }
+.r-16 { --rating: 1.6; }
+.r-17 { --rating: 1.7; }
+.r-18 { --rating: 1.8; }
+.r-19 { --rating: 1.9; }
+.r-20 { --rating: 2; }
+.r-21 { --rating: 2.1; }
+.r-22 { --rating: 2.2; }
+.r-23 { --rating: 2.3; }
+.r-24 { --rating: 2.4; }
+.r-25 { --rating: 2.5; }
+.r-26 { --rating: 2.6; }
+.r-27 { --rating: 2.7; }
+.r-28 { --rating: 2.8; }
+.r-29 { --rating: 2.9; }
+.r-30 { --rating: 3; }
+.r-31 { --rating: 3.1; }
+.r-32 { --rating: 3.2; }
+.r-33 { --rating: 3.3; }
+.r-34 { --rating: 3.4; }
+.r-35 { --rating: 3.5; }
+.r-36 { --rating: 3.6; }
+.r-37 { --rating: 3.7; }
+.r-38 { --rating: 3.8; }
+.r-39 { --rating: 3.9; }
+.r-40 { --rating: 4; }
+.r-41 { --rating: 4.1; }
+.r-42 { --rating: 4.2; }
+.r-43 { --rating: 4.3; }
+.r-44 { --rating: 4.4; }
+.r-45 { --rating: 4.5; }
+.r-46 { --rating: 4.6; }
+.r-47 { --rating: 4.7; }
+.r-48 { --rating: 4.8; }
+.r-49 { --rating: 4.9; }
+.r-50 { --rating: 5; }
+.bar .w-0 { width: 0%; }
+.bar .w-5 { width: 5%; }
+.bar .w-10 { width: 10%; }
+.bar .w-15 { width: 15%; }
+.bar .w-20 { width: 20%; }
+.bar .w-25 { width: 25%; }
+.bar .w-30 { width: 30%; }
+.bar .w-35 { width: 35%; }
+.bar .w-40 { width: 40%; }
+.bar .w-45 { width: 45%; }
+.bar .w-50 { width: 50%; }
+.bar .w-55 { width: 55%; }
+.bar .w-60 { width: 60%; }
+.bar .w-65 { width: 65%; }
+.bar .w-70 { width: 70%; }
+.bar .w-75 { width: 75%; }
+.bar .w-80 { width: 80%; }
+.bar .w-85 { width: 85%; }
+.bar .w-90 { width: 90%; }
+.bar .w-95 { width: 95%; }
+.bar .w-100 { width: 100%; }

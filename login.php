@@ -19,7 +19,7 @@ if (is_post()) {
     $blocked = too_many_attempts('login:' . $email);
     $user = $blocked ? null : db_one('SELECT id, name, password, role FROM users WHERE email = ?', [$email]);
 
-    $valid = $user && password_verify($password, $user['password']);
+    $valid = !$blocked && password_matches($password, $user['password'] ?? null);
 
     // Në hosting admini kyçet vetëm nga linku i tij (admin_login.php).
     if ($valid && !(is_hosted() && $user['role'] === 'admin')) {
@@ -27,13 +27,11 @@ if (is_post()) {
             db_run('UPDATE users SET password = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $user['id']]);
         }
         clear_attempts('login:' . $email);
-        log_in($user);
+        log_in((int) $user['id']);
         flash('Mirë se erdhe, ' . $user['name'] . '!');
         redirect($next !== '' ? $next : ($user['role'] === 'admin' ? 'admin/index.php' : 'index.php'));
     }
 
-    // Pritje e shkurtër që provat e njëpasnjëshme të fjalëkalimit të jenë më të ngadalta.
-    sleep(1);
     if ($blocked) {
         $errors[] = 'Shumë prova të gabuara. Provo përsëri pas 15 minutash.';
     } else {

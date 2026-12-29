@@ -13,6 +13,11 @@ $values = ['name' => '', 'email' => ''];
 if (is_post()) {
     verify_csrf();
 
+    // Fushë e fshehur që njerëzit nuk e shohin; e plotësojnë vetëm robotët.
+    if (post_text('company_fax') !== '') {
+        abort(400, 'Regjistrimi nuk u pranua. Lëre bosh fushën e fshehur dhe provo përsëri.');
+    }
+
     $values = [
         'name'  => post_text('name'),
         'email' => mb_strtolower(post_text('email')),
@@ -31,16 +36,18 @@ if (is_post()) {
         $errors[] = 'Ekziston tashmë një llogari me këtë email.';
     }
 
-    if (mb_strlen($password) < 8) {
-        $errors[] = 'Fjalëkalimi duhet të ketë së paku 8 shenja.';
-    } elseif (strlen($password) > 72) {
-        $errors[] = 'Fjalëkalimi është shumë i gjatë (deri në 72 shenja).';
-    } elseif ($password !== $confirm) {
-        $errors[] = 'Dy fjalëkalimet nuk janë të njëjta.';
+    $problem = password_problem($password, $confirm, $values['email'], $values['name']);
+    if ($problem !== null) {
+        $errors[] = $problem;
     }
 
     if (($_POST['terms'] ?? '') !== '1') {
         $errors[] = 'Për të krijuar llogari duhet t\'i pranosh Kushtet e përdorimit.';
+    }
+
+    // Kufi për krejt faqen, që një program të mos hapë me mijëra llogari.
+    if (!$errors && too_many_attempts('register', MAX_REGISTRATIONS, 3600)) {
+        $errors[] = 'Për momentin ka shumë regjistrime. Provo përsëri pas një ore.';
     }
 
     if (!$errors) {
@@ -49,7 +56,9 @@ if (is_post()) {
             "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, 'user')",
             [$values['name'], $values['email'], password_hash($password, PASSWORD_DEFAULT)]
         );
-        log_in(['id' => (int) db()->lastInsertId()]);
+        $id = (int) db()->lastInsertId();
+        record_attempt('register');
+        log_in($id);
         flash('Llogaria u krijua. Mirë se erdhe, ' . $values['name'] . '!');
         redirect($next !== '' ? $next : 'index.php');
     }
@@ -76,12 +85,17 @@ page_header('Regjistrohu', 'register');
             <label class="field">
                 <span>Fjalëkalimi</span>
                 <input type="password" name="password" minlength="8" autocomplete="new-password" required>
-                <small class="hint">Së paku 8 shenja.</small>
+                <small class="hint">Së paku 8 shenja. Më i sigurti: tri ose katër fjalë pa lidhje mes tyre.</small>
             </label>
             <label class="field">
                 <span>Përsërite fjalëkalimin</span>
                 <input type="password" name="password_confirm" minlength="8" autocomplete="new-password" required>
             </label>
+            <div class="trap" aria-hidden="true">
+                <label>Lëre bosh këtë fushë
+                    <input type="text" name="company_fax" tabindex="-1" autocomplete="off">
+                </label>
+            </div>
             <label class="check">
                 <input type="checkbox" name="terms" value="1"<?= ($_POST['terms'] ?? '') === '1' ? ' checked' : '' ?> required>
                 <span>I pranoj <a href="kushtet.php" target="_blank">Kushtet e përdorimit</a></span>

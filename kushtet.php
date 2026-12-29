@@ -11,6 +11,7 @@ legal_header('Kushtet e përdorimit', 'Këto kushte vlejnë kur e viziton ' . $s
 <ul>
     <li>Jep një email që e përdor vetë dhe zgjidh fjalëkalim që nuk e ke diku tjetër.</li>
     <li>Ti përgjigjesh për fjalëkalimin dhe për çdo gjë që bëhet nga llogaria jote.</li>
+    <li>Llogarinë mund ta fshish kur të duash te <strong>Llogaria ime</strong>.</li>
     <li>Nëse je i mitur, përdore faqen me lejen e prindit ose kujdestarit.</li>
 </ul>
 

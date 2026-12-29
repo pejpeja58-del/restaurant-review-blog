@@ -9,7 +9,7 @@ legal_header('Politika e cookies', 'Cookie është një skedar i vogël që faqj
 <table>
     <thead><tr><th>Emri</th><th>Pse duhet</th><th>Sa zgjat</th></tr></thead>
     <tbody>
-        <tr><td><code>rrb_session</code></td><td>Të mban të kyçur, i mbron formularët dhe i shfaq njoftimet</td><td>Deri sa ta mbyllësh shfletuesin</td></tr>
+        <tr><td><code><?= e(session_name()) ?></code></td><td>Të mban të kyçur, i mbron formularët dhe i shfaq njoftimet</td><td>Deri sa ta mbyllësh shfletuesin</td></tr>
     </tbody>
 </table>
 </div>

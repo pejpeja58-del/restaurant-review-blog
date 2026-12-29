@@ -69,8 +69,10 @@ $email = '';
 if (!$installed && !$keyMissing && is_post()) {
     verify_csrf();
 
-    if ($needsKey && !admin_key_matches($_POST['admin_key'] ?? null)) {
-        sleep(1);
+    if ($needsKey && too_many_attempts('admin-key', MAX_KEY_ATTEMPTS)) {
+        $errors[] = 'Shumë prova të gabuara. Provo përsëri pas 15 minutash.';
+    } elseif ($needsKey && !admin_key_matches($_POST['admin_key'] ?? null)) {
+        record_attempt('admin-key');
         $errors[] = 'Çelësi i adminit nuk është i saktë.';
     }
 
@@ -83,17 +85,16 @@ if (!$installed && !$keyMissing && is_post()) {
     } elseif (str_ends_with($email, '@demo.test')) {
         $errors[] = 'Përdor email-in tënd, jo një adresë demo.';
     }
-    if (mb_strlen($password) < 8) {
-        $errors[] = 'Fjalëkalimi duhet të ketë së paku 8 shenja.';
-    } elseif (strlen($password) > 72) {
-        $errors[] = 'Fjalëkalimi është shumë i gjatë (deri në 72 shenja).';
-    } elseif ($password !== $confirm) {
-        $errors[] = 'Dy fjalëkalimet nuk janë të njëjta.';
+    $problem = password_problem($password, $confirm, $email);
+    if ($problem !== null) {
+        $errors[] = $problem;
     }
 
     if (!$errors) {
         install($email, $password);
-        flash('Instalimi përfundoi. Hyr me email-in dhe fjalëkalimin që zgjodhe.');
+        flash(is_hosted()
+            ? 'Instalimi përfundoi. Shkruaj ADMIN_KEY për hyrjen e parë, pastaj krijo linkun tënd te Siguria.'
+            : 'Instalimi përfundoi. Hyr me email-in dhe fjalëkalimin që zgjodhe.');
         redirect(is_hosted() ? 'admin_login.php' : 'login.php');
     }
 }

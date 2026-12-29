@@ -1,4 +1,4 @@
-"""Teste funksionale për Restaurant Review Blog (CRUD, moderimi, mesatarja, qasja, ngarkimi)."""
+"""Teste funksionale për Restaurant Review Blog (CRUD, moderimi, mesatarja, qasja, ngarkimi, siguria)."""
 import io
 import re
 import subprocess
@@ -49,26 +49,26 @@ def image_bytes(fmt, size=(400, 300)):
 # 1. Regjistrimi dhe hyrja
 guest = requests.Session()
 r = post(guest, 'register.php', {'name': 'Test Përdorues', 'email': 'Test@Demo.test',
-                                  'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1', 'terms': '1'})
+                                  'password': 'mal-lum-dimer-42', 'password_confirm': 'mal-lum-dimer-42', 'terms': '1'})
 check('Regjistrimi krijon llogari dhe e kyç përdoruesin', 'Test Përdorues' in r.text and 'Vlerësimet e mia' in r.text)
 check('Regjistrimi publik krijon vetëm rolin user', sql("SELECT role FROM users WHERE email='test@demo.test'") == 'user')
 check('Fjalëkalimi ruhet si hash', sql("SELECT password FROM users WHERE email='test@demo.test'").startswith('$2y$'))
 s2 = requests.Session()
-r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'test@demo.test', 'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1', 'terms': '1'})
+r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'test@demo.test', 'password': 'mal-lum-dimer-42', 'password_confirm': 'mal-lum-dimer-42', 'terms': '1'})
 check('Email-i i përsëritur refuzohet', 'Ekziston tashmë një llogari me këtë email.' in r.text)
 r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'tjeter@demo.test', 'password': 'shkurt', 'password_confirm': 'shkurt', 'terms': '1'})
 check('Fjalëkalimi i shkurtër refuzohet', 'së paku 8 shenja' in r.text)
-r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'jo-email', 'password': 'fjalekalim1', 'password_confirm': 'fjalekalim1', 'terms': '1'})
+r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'jo-email', 'password': 'mal-lum-dimer-42', 'password_confirm': 'mal-lum-dimer-42', 'terms': '1'})
 check('Email-i i pavlefshëm refuzohet', 'email të vlefshme' in r.text)
-r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'admin2@demo.test', 'password': 'fjalekalim1',
-                              'password_confirm': 'fjalekalim1', 'terms': '1', 'role': 'admin'})
+r = post(s2, 'register.php', {'name': 'Dikush', 'email': 'admin2@demo.test', 'password': 'mal-lum-dimer-42',
+                              'password_confirm': 'mal-lum-dimer-42', 'terms': '1', 'role': 'admin'})
 check('Fusha "role" e shtuar në formular injorohet', sql("SELECT role FROM users WHERE email='admin2@demo.test'") == 'user')
 
 _, r = login('admin@demo.test', 'gabim')
 check('Fjalëkalimi i gabuar refuzohet', 'Email-i ose fjalëkalimi është i gabuar.' in r.text)
 admin, r = login('admin@demo.test', 'Admin123!')
 check('Admini hyn dhe shkon te paneli', r.url.endswith('/admin/index.php') and 'Vlerësime në pritje' in r.text)
-user, r = login('test@demo.test', 'fjalekalim1')
+user, r = login('test@demo.test', 'mal-lum-dimer-42')
 check('Përdoruesi hyn dhe shkon te portali', r.url.endswith('/index.php'))
 arta, _ = login('arta@demo.test', 'User123!')
 
@@ -215,7 +215,57 @@ expected = [sql("SELECT COUNT(*) FROM restaurants"), sql("SELECT COUNT(*) FROM p
             sql("SELECT COUNT(*) FROM users WHERE role='user'"), sql("SELECT COUNT(*) FROM reviews WHERE status='pending'")]
 check('Paneli tregon numrat e saktë', counts == expected, f'{counts} vs {expected}')
 
-# 10. Dalja
+# 10. Siguria e llogarisë dhe e faqes
+def register(password, email, **extra):
+    s = requests.Session()
+    r = post(s, 'register.php', {'name': 'Provë Sigurie', 'email': email, 'password': password,
+                                 'password_confirm': password, 'terms': '1', **extra})
+    return s, r
+
+
+def users(email):
+    return sql(f"SELECT COUNT(*) FROM users WHERE email='{email}'")
+
+
+for weak in ('Fjalekalimi1', 'siguria@demo.test', '11112222'):
+    _, r = register(weak, 'siguria@demo.test')
+    check(f'Fjalëkalimi i dobët "{weak}" refuzohet', 'gjendet lehtë' in r.text and users('siguria@demo.test') == '0')
+_, r = register('deti-guri-hana-7', 'robot@demo.test', company_fax='123')
+check('Roboti që e plotëson fushën e fshehur refuzohet', r.status_code == 400 and users('robot@demo.test') == '0')
+
+phone, _ = register('deti-guri-hana-7', 'siguria@demo.test')
+laptop, _ = login('siguria@demo.test', 'deti-guri-hana-7')
+post(phone, 'restaurant.php?id=2', {'rating': 5, 'comment': 'Vlerësim që fshihet me llogarinë.'})
+change = {'action': 'password', 'password': 'bora-plisi-era-9', 'password_confirm': 'bora-plisi-era-9'}
+r = post(phone, 'account.php', {**change, 'current_password': 'gabim-gabim'})
+check('Ndërrimi i fjalëkalimit kërkon të tanishmin', 'nuk është i saktë' in r.text)
+r = post(phone, 'account.php', {**change, 'current_password': 'deti-guri-hana-7'})
+check('Fjalëkalimi ndërrohet dhe pajisja mbetet e kyçur', 'Fjalëkalimi u ndryshua' in r.text)
+check('Pajisjet tjera nxirren jashtë pas ndërrimit', laptop.get(f'{B}/account.php', allow_redirects=False).status_code == 302)
+check('Fjalëkalimi i vjetër nuk vlen më', 'është i gabuar' in login('siguria@demo.test', 'deti-guri-hana-7')[1].text)
+r = post(phone, 'account.php', {'action': 'delete', 'current_password': 'deti-guri-hana-7'})
+check('Fshirja e llogarisë kërkon fjalëkalimin', 'nuk është i saktë' in r.text and users('siguria@demo.test') == '1')
+r = post(phone, 'account.php', {'action': 'delete', 'current_password': 'bora-plisi-era-9'})
+check('Llogaria fshihet bashkë me vlerësimet', 'u fshinë përgjithmonë' in r.text and users('siguria@demo.test') == '0'
+      and sql("SELECT COUNT(*) FROM reviews WHERE comment='Vlerësim që fshihet me llogarinë.'") == '0')
+
+for _ in range(8):
+    login('blerim@demo.test', 'gabim-gabim')
+check('Pas 8 provave të gabuara hyrja bllokohet', 'Shumë prova të gabuara' in login('blerim@demo.test', 'User123!')[1].text)
+
+public = ['index.php', 'restaurant.php?id=1', 'blog.php', 'post.php?id=1', 'login.php', 'register.php', 'kushtet.php',
+          'privatesia.php', 'cookies.php']
+private = ['index.php', 'restaurants.php', 'restaurant_form.php?id=1', 'categories.php', 'reviews.php', 'posts.php', 'link.php']
+pages = [anon.get(f'{B}/{p}') for p in public] + [admin.get(f'{B}/admin/{p}') for p in private]
+check('Asnjë faqe nuk ka stil ose skript brenda HTML-së', all(
+    p.status_code == 200 and not re.search(r'\sstyle=|<style|<script(?! src=)|\son[a-z]+=', p.text) for p in pages))
+check('Çdo faqe ka politikën e rreptë CSP', all(
+    "default-src 'none'" in p.headers.get('Content-Security-Policy', '')
+    and 'unsafe-inline' not in p.headers['Content-Security-Policy']
+    and p.headers.get('X-Content-Type-Options') == 'nosniff' for p in pages))
+check('Serveri nuk e tregon versionin e PHP-së', all('X-Powered-By' not in p.headers for p in pages))
+
+# 11. Dalja
 post(user, 'logout.php', {}, page='index.php')
 r = user.get(f'{B}/my_reviews.php', allow_redirects=False)
 check('Pas daljes faqet private kërkojnë hyrje', r.status_code == 302)

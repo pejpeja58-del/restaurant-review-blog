@@ -1,5 +1,8 @@
 <?php
 
+// Pas kësaj kohe kërkohet hyrje e re, edhe nëse faqja përdoret pa pushim.
+const SESSION_MAX_SECONDS = 12 * 60 * 60;
+
 function is_https(): bool
 {
     // Në Wasmer HTTPS-in e mbyll serveri para PHP-së.
@@ -20,11 +23,35 @@ function is_local_host(): bool
     return (bool) preg_match($pattern, $hostname);
 }
 
+function security_headers(): void
+{
+    // Shfletuesi ngarkon vetëm skedarët e kësaj faqeje: asnjë skript, stil ose kornizë nga jashtë.
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; "
+        . "img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Resource-Policy: same-origin');
+    if (is_hosted()) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+}
+
+// "__Host-" e ndalon një faqe tjetër të të njëjtit hosting ta vendosë ose ta zëvendësojë këtë cookie.
+function session_cookie_name(): string
+{
+    return is_hosted() ? '__Host-rrb_session' : 'rrb_session';
+}
+
 function start_app_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
+
+    security_headers();
 
     // Në server të vërtetë faqja hapet vetëm me HTTPS; në kompjuterin lokal lejohet HTTP.
     if (!is_https() && !is_local_host()) {
@@ -44,21 +71,18 @@ function start_app_session(): void
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
-    session_name('rrb_session');
+    session_name(session_cookie_name());
     session_start();
-
-    header('X-Frame-Options: DENY');
-    header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: same-origin');
-    header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-        . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
-    if (is_hosted()) {
-        header('Strict-Transport-Security: max-age=31536000');
-    }
 }
 
-// Përdoruesi i kyçur lexohet nga databaza në çdo kërkesë,
-// që ndryshimi i rolit ose fshirja e llogarisë të vlejë menjëherë.
+// Shenjë e fjalëkalimit në sesion: kur ndërrohet fjalëkalimi, hyrjet në pajisjet tjera mbyllen vetë.
+function password_mark(string $hash): string
+{
+    return hash('sha256', $hash);
+}
+
+// Përdoruesi i kyçur lexohet nga databaza në çdo kërkesë, që ndryshimi i rolit, i fjalëkalimit
+// ose i linkut të adminit dhe fshirja e llogarisë të vlejnë menjëherë.
 function current_user(): ?array
 {
     static $loaded = false;
@@ -68,11 +92,16 @@ function current_user(): ?array
         $loaded = true;
         $id = (int) ($_SESSION['user_id'] ?? 0);
         if ($id > 0) {
-            $statement = db()->prepare('SELECT id, name, email, role FROM users WHERE id = ?');
-            $statement->execute([$id]);
-            $user = $statement->fetch() ?: null;
-            if ($user === null) {
-                unset($_SESSION['user_id']);
+            $row = db_one('SELECT id, name, email, role, password, created_at FROM users WHERE id = ?', [$id]);
+            $valid = $row !== null
+                && hash_equals(password_mark($row['password']), (string) ($_SESSION['password_mark'] ?? ''))
+                && time() - (int) ($_SESSION['login_at'] ?? 0) < SESSION_MAX_SECONDS
+                && ($row['role'] !== 'admin' || admin_confirmed());
+            if ($valid) {
+                unset($row['password']);
+                $user = $row;
+            } else {
+                unset($_SESSION['user_id'], $_SESSION['password_mark'], $_SESSION['login_at'], $_SESSION['admin_secret']);
             }
         }
     }
@@ -87,11 +116,13 @@ function is_admin(): bool
     return $user !== null && $user['role'] === 'admin';
 }
 
-function log_in(array $user): void
+function log_in(int $id): void
 {
     session_regenerate_id(true);
-    unset($_SESSION['csrf_token']);
-    $_SESSION['user_id'] = (int) $user['id'];
+    unset($_SESSION['csrf_token'], $_SESSION['admin_secret']);
+    $_SESSION['user_id'] = $id;
+    $_SESSION['login_at'] = time();
+    $_SESSION['password_mark'] = password_mark((string) db_value('SELECT password FROM users WHERE id = ?', [$id]));
 }
 
 function log_out(): void
@@ -122,12 +153,13 @@ function require_login(): array
 
 function require_admin(): array
 {
+    // Në hosting admini hyn me linkun e vet, jo nga faqja e zakonshme e hyrjes.
+    if (is_hosted() && current_user() === null) {
+        redirect(url('admin_login.php'));
+    }
     $user = require_login();
     if ($user['role'] !== 'admin') {
         abort(403, 'Kjo faqe është vetëm për administratorët.');
-    }
-    if (!admin_key_confirmed()) {
-        redirect(url('admin_key.php'));
     }
 
     return $user;

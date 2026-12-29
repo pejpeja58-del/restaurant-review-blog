@@ -48,7 +48,9 @@ function db(): PDO
         } catch (PDOException $error) {
             error_log('Lidhja me databazën dështoi: ' . $error->getMessage());
             http_response_code(500);
-            exit('Nuk u arrit lidhja me databazën. Kontrollo vlerat te config.php dhe a është importuar database.sql.');
+            exit(is_hosted()
+                ? 'Faqja nuk arrin databazën për momentin. Provo përsëri pas pak.'
+                : 'Nuk u arrit lidhja me databazën. Kontrollo vlerat te config.php dhe a është importuar database.sql.');
         }
     }
 
@@ -77,6 +79,22 @@ function db_one(string $sql, array $params = []): ?array
 function db_value(string $sql, array $params = [])
 {
     return db_run($sql, $params)->fetchColumn();
+}
+
+// Tabelat ndihmëse (sesionet, provat e hyrjes, linku i adminit) krijohen vetë herën e parë që duhen,
+// që faqja online të mos kërkojë instalim të ri pas një përditësimi.
+function with_table(callable $query, callable $create)
+{
+    try {
+        return $query();
+    } catch (PDOException $error) {
+        if ($error->getCode() !== '42S02') {
+            throw $error;
+        }
+        $create();
+
+        return $query();
+    }
 }
 
 // Mesatarja dhe numri i vlerësimeve llogariten automatikisht, vetëm nga vlerësimet e miratuara.

@@ -133,7 +133,7 @@ page_header($restaurant['name'], 'restaurants');
                 <?php foreach ($distribution as $starCount => $total): ?>
                     <li>
                         <span><?= $starCount ?> ★</span>
-                        <span class="bar"><span style="width: <?= round($total / count($reviews) * 100) ?>%"></span></span>
+                        <span class="bar"><span class="w-<?= (int) round($total / count($reviews) * 20) * 5 ?>"></span></span>
                         <span class="muted"><?= $total ?></span>
                     </li>
                 <?php endforeach; ?>

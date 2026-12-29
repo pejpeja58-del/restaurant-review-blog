@@ -49,6 +49,7 @@ Vlerat e lidhjes me databazën janë te `config.php`. Për XAMPP dhe Laragon ato
 1. Te [wasmer.io](https://wasmer.io) krijo një aplikacion nga ky repo, me databazë **MySQL**. `app.yaml` dhe `wasmer.toml` janë gati.
 2. Te cilësimet e aplikacionit shto një **secret** me emrin `ADMIN_KEY` (së paku 16 shenja të rastësishme) dhe bëj deploy përsëri. Mos e shkruaj kurrë në GitHub.
 3. Hap `/install.php`, shkruaj çelësin, zgjidh email-in dhe fjalëkalimin e adminit dhe kliko **Instalo**. Pa çelës instalimi është i bllokuar.
+4. Hap `/admin_login.php#ADMIN_KEY` (vlerën tënde pas `#`), shko te **Siguria** dhe kliko **Krijo link të ri**. Ruaje linkun: nga ky moment `ADMIN_KEY` nuk e hap më panelin.
 
 Të dhënat e databazës i jep vetë Wasmer. Sesionet dhe fotot e reja ruhen në MySQL, sepse disku i serverit zbrazet me çdo deploy.
 
@@ -75,10 +76,10 @@ restaurant-review-blog/
 ├── blog.php, post.php   Blogu (vetëm artikujt e publikuar)
 ├── register.php, login.php, logout.php
 ├── kushtet.php, privatesia.php, cookies.php  Faqet ligjore
+├── account.php          Llogaria ime: ndërrimi i fjalëkalimit dhe fshirja e llogarisë
 ├── my_reviews.php       Vlerësimet e përdoruesit me statusin e tyre
 ├── review_delete.php    Fshirja e vlerësimit të vet
 ├── admin_login.php      Hyrja e adminit me linkun e fshehtë (vetëm në hosting)
-├── admin_key.php        Hapi i dytë i hyrjes për adminin (vetëm në hosting)
 ├── install.php          Instalimi i parë online (bllokohet pasi të ketë admin)
 ├── image.php            Shfaq fotot e ruajtura në MySQL
 ├── admin/
@@ -86,12 +87,15 @@ restaurant-review-blog/
 │   ├── restaurants.php, restaurant_form.php, restaurant_delete.php
 │   ├── categories.php   Shto, riemërto, fshi
 │   ├── reviews.php      Moderimi: mirato ose refuzo
-│   └── posts.php, post_form.php, post_delete.php
+│   ├── posts.php, post_form.php, post_delete.php
+│   └── link.php, link.js Siguria: linku i hyrjes dhe regjistri i hyrjeve (vetëm në hosting)
 ├── includes/
 │   ├── app.php          Ngarkon gjithçka; çdo faqe e fillon me të
 │   ├── db.php           Lidhja PDO dhe funksionet db_all/db_one/db_run
 │   ├── auth.php         Sesioni, rolet, CSRF, njoftimet
-│   ├── guard.php        Çelësi i adminit dhe kufiri i provave
+│   ├── guard.php        Kufiri i provave dhe kontrolli i fjalëkalimeve
+│   ├── admin_access.php Linku i adminit dhe regjistri i hyrjeve (vetëm në hosting)
+│   ├── legal.php        Pjesët e përbashkëta të faqeve ligjore
 │   ├── session_store.php Sesionet në MySQL (vetëm në hosting)
 │   ├── uploads.php      Kontrolli dhe ruajtja e fotove
 │   ├── layout.php, admin_layout.php
@@ -158,9 +162,14 @@ categories 1 ──< N restaurants 1 ──< N reviews >── 1 users
   - Pranohen vetëm JPG dhe PNG deri në 5 MB. Lloji kontrollohet nga përmbajtja me `getimagesize()`, jo nga emri i skedarit.
   - Ruhen me emër të rastësishëm.
   - `.htaccess` ndalon ekzekutimin e PHP-së te `uploads/`.
-- **Linku i adminit:** në hosting admini hyn vetëm me linkun `admin_login.php#ADMIN_KEY`, pa email dhe fjalëkalim. Kush e ka linkun është admin, prandaj çelësi duhet të jetë i gjatë dhe i rastësishëm. Linku i plotë kopjohet te paneli, **Linku i hyrjes**. Ndryshimi i çelësit i mbyll të gjitha sesionet e adminit.
-- **Kufiri i provave:** pas 8 provave të gabuara për një llogari, hyrja bllokohet 15 minuta.
-- **Sesioni dhe header-at:** cookie me `HttpOnly` dhe `SameSite=Lax`, plus `X-Frame-Options: DENY` dhe `X-Content-Type-Options: nosniff`.
+- **Linku i adminit:** në hosting admini hyn vetëm me linkun e vet, pa email dhe fjalëkalim. Çelësi i linkut ka 192 bit rastësi dhe në databazë ruhet vetëm hash-i i tij, prandaj linkun nuk e zbulon as databaza, as variablat e serverit. Kush e ka linkun është admin. Te paneli, **Siguria**, krijohet link i ri me një klik: i vjetri pushon dhe pajisjet tjera nxirren jashtë.
+- **Regjistri i hyrjeve:** te **Siguria** shihen hyrjet e fundit të adminit (koha dhe pajisja) dhe numri i provave me link të gabuar.
+- **Kufiri i provave:** pas 8 provave të gabuara për një llogari, hyrja bllokohet 15 minuta. Koha e përgjigjes është e njëjtë edhe kur email-i nuk ekziston.
+- **Fjalëkalimet e dobëta** refuzohen: të zakonshmet, ato me emrin ose email-in dhe ato me shenja të përsëritura.
+- **Robotët:** regjistrimi ka një fushë të fshehur dhe kufi prej 100 llogarive në orë për krejt faqen.
+- **Llogaria ime:** përdoruesi e ndërron fjalëkalimin dhe e fshin llogarinë vetë. Pas ndërrimit të fjalëkalimit, pajisjet tjera nxirren jashtë.
+- **Sesioni:** cookie me `HttpOnly`, `Secure`, `SameSite=Lax` dhe në hosting me parashtesën `__Host-`. Hyrja skadon pas 24 minutash pa përdorim dhe më së shumti pas 12 orësh.
+- **Header-at:** `Content-Security-Policy` pa skripte ose stile brenda HTML-së dhe pa burime nga jashtë, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy` dhe në hosting `Strict-Transport-Security`.
 
 ## Testimi
 
@@ -170,6 +179,8 @@ Projekti u testua më 15.12.2026 në dy mjedise:
 - Apache 2.4 + mod_php, i njëjti mjedis si në XAMPP.
 
 **Rezultati: 68 nga 68 testet kaluan në të dy mjediset.**
+
+Më 29.12.2026 u shtuan 14 teste të sigurisë. Rezultati i ri, me serverin e integruar të PHP 8.3 dhe MariaDB 10.11: **82 nga 82 teste kaluan**.
 
 | Grupi | Çfarë u testua | Rezultati |
 |---|---|---|
@@ -183,6 +194,7 @@ Projekti u testua më 15.12.2026 në dy mjedise:
 | Blogu | Krijo si draft, drafti i padukshëm, publiko, ndrysho, validimi, fshi | ✔ 6/6 |
 | Kërkimi dhe filtrat | Emri, qyteti, kategoria, vlerësimi minimal, renditja sipas popullaritetit, `%` dhe `_` në kërkim | ✔ 6/6 |
 | Paneli | Numrat e dashboard-it përputhen me databazën | ✔ 1/1 |
+| Siguria | Fjalëkalimet e dobëta dhe robotët refuzohen; ndërrimi i fjalëkalimit i nxjerr jashtë pajisjet tjera; fshirja e llogarisë; bllokimi pas 8 provave; CSP pa stile dhe skripte brenda HTML-së | ✔ 14/14 |
 
 ### Testet automatike (opsionale)
 

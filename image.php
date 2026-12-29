@@ -16,4 +16,5 @@ header('Content-Type: ' . (str_ends_with($name, '.png') ? 'image/png' : 'image/j
 header('Content-Length: ' . strlen($data));
 header('Cache-Control: public, max-age=31536000, immutable');
 header('X-Content-Type-Options: nosniff');
+header("Content-Security-Policy: default-src 'none'");
 echo $data;

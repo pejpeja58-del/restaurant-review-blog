@@ -8,6 +8,8 @@
             try { key = decodeURIComponent(location.hash.slice(1)); } catch (error) { key = ''; }
             if (key && key !== 'main') {
                 document.getElementById('admin-key').value = key;
+                // Hiqet nga adresa para dërgimit, që të mos mbetet në historikun e shfletuesit.
+                history.replaceState(null, '', location.pathname);
                 form.submit();
             }
         };
@@ -15,17 +17,24 @@
         window.addEventListener('hashchange', enter);
     }
 
-    var button = document.getElementById('copy-link');
-    if (button) {
-        button.addEventListener('click', function () {
-            var input = document.getElementById('admin-link');
-            var done = function () { button.textContent = 'U kopjua'; };
-            var manual = function () { input.type = 'text'; input.select(); };
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(input.value).then(done, manual);
-            } else {
-                manual();
-            }
-        });
+    var input = document.getElementById('admin-link');
+    if (!input) {
+        return;
     }
+    // Adresa merret nga shfletuesi, që linku të jetë i saktë edhe me një domen tjetër.
+    input.value = new URL('../admin_login.php', location.href).href + input.value.slice(input.value.indexOf('#'));
+
+    var show = document.getElementById('show-link');
+    var reveal = function () { input.type = 'text'; input.select(); show.hidden = true; };
+    show.addEventListener('click', reveal);
+
+    var copy = document.getElementById('copy-link');
+    copy.addEventListener('click', function () {
+        var done = function () { copy.textContent = 'U kopjua'; };
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(input.value).then(done, reveal);
+        } else {
+            reveal();
+        }
+    });
 })();

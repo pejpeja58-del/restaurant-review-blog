@@ -35,7 +35,11 @@ function page_header(string $title, string $active = ''): void
                 <?= $link('my_reviews.php', 'Vlerësimet e mia', 'my_reviews') ?>
             <?php endif; ?>
             <?php if ($user): ?>
-                <span class="nav-user"><?= e($user['name']) ?></span>
+                <?php if ($user['role'] === 'user'): ?>
+                    <a class="nav-user" href="<?= e(url('account.php')) ?>" title="Llogaria ime"<?= $active === 'account' ? ' aria-current="page"' : '' ?>><span class="sr-only">Llogaria ime: </span><?= e($user['name']) ?></a>
+                <?php else: ?>
+                    <span class="nav-user"><?= e($user['name']) ?></span>
+                <?php endif; ?>
                 <form method="post" action="<?= e(url('logout.php')) ?>" class="nav-form">
                     <?= csrf_field() ?>
                     <button type="submit" class="nav-button">Dil</button>
@@ -74,10 +78,13 @@ function page_footer(): void
 <?php
 }
 
-// Ndërpret faqen me një mesazh të qartë (403, 404, 413).
+// Ndërpret faqen me një mesazh të qartë (400, 403, 404, 413).
 function abort(int $code, string $message): void
 {
-    $titles = [403 => 'Nuk ke qasje', 404 => 'Faqja nuk u gjet', 413 => 'Skedari është shumë i madh'];
+    $titles = [
+        400 => 'Kërkesa nuk u pranua', 403 => 'Nuk ke qasje', 404 => 'Faqja nuk u gjet',
+        413 => 'Skedari është shumë i madh',
+    ];
     $title = $titles[$code] ?? 'Gabim';
 
     http_response_code($code);
@@ -114,8 +121,7 @@ function stars($rating, ?string $label = null): string
     $value = max(0, min(5, (float) $rating));
     $label ??= 'Vlerësimi ' . format_rating($value) . ' nga 5 yje';
 
-    return '<span class="stars" style="--rating: ' . number_format($value, 2, '.', '') . '" role="img" aria-label="'
-        . e($label) . '"></span>';
+    return '<span class="stars r-' . (int) round($value * 10) . '" role="img" aria-label="' . e($label) . '"></span>';
 }
 
 function status_badge(string $status): string

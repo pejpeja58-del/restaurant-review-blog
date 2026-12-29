@@ -16,7 +16,8 @@ legal_header('Politika e privatësisë', 'Këtu shpjegohet cilat të dhëna i mb
         <tr><td>Fjalëkalimi, vetëm i koduar (hash)</td><td>Për hyrjen; askush nuk e lexon dot</td><td>Derisa të fshihet llogaria</td></tr>
         <tr><td>Vlerësimet: yjet, komenti, data</td><td>Për t'i shfaqur te restorantet</td><td>Derisa t'i fshish ti ose të fshihet llogaria</td></tr>
         <tr><td>Sesioni i hyrjes</td><td>Që të mbetesh i kyçur</td><td>Deri në dalje, ose fshihet pas një kohe pa përdorim</td></tr>
-        <tr><td>Provat e gabuara të hyrjes, me email të koduar</td><td>Për mbrojtje nga hakimi</td><td>Vlejnë 15 minuta, pastaj pastrohen</td></tr>
+        <tr><td>Provat e gabuara të hyrjes, me email të koduar</td><td>Për mbrojtje nga hakimi</td><td>Vlejnë 15 minuta dhe fshihen me provat e radhës</td></tr>
+        <tr><td>Hyrjet dhe provat te paneli i adminit: koha dhe lloji i shfletuesit, pa adresë IP</td><td>Që administratori t'i vërejë hyrjet e huaja</td><td>90 ditë</td></tr>
     </tbody>
 </table>
 </div>
@@ -33,10 +34,10 @@ legal_header('Politika e privatësisë', 'Këtu shpjegohet cilat të dhëna i mb
 </ul>
 
 <h2>5. Si i mbrojmë</h2>
-<p>Faqja punon vetëm me HTTPS, fjalëkalimet ruhen të koduara, provat e hyrjes janë të kufizuara dhe paneli i adminit hapet vetëm me një çelës sekret. Megjithatë, asnjë faqe nuk është plotësisht e sigurt.</p>
+<p>Faqja punon vetëm me HTTPS, fjalëkalimet ruhen të koduara, provat e hyrjes janë të kufizuara dhe linku i adminit ruhet vetëm i koduar. Megjithatë, asnjë faqe nuk është plotësisht e sigurt.</p>
 
 <h2>6. Të drejtat e tua</h2>
-<p>Mund të kërkosh t'i shohësh të dhënat e tua, t'i korrigjosh, t'i fshish, t'i marrësh në kopje, si dhe ta kufizosh ose ta kundërshtosh përdorimin e tyre. Vlerësimet i ndryshon dhe i fshin vetë te <strong>Vlerësimet e mia</strong>. Për të tjerat, na shkruaj te kontakti më lart.</p>
+<p>Mund të kërkosh t'i shohësh të dhënat e tua, t'i korrigjosh, t'i fshish, t'i marrësh në kopje, si dhe ta kufizosh ose ta kundërshtosh përdorimin e tyre. Vlerësimet i ndryshon dhe i fshin vetë te <strong>Vlerësimet e mia</strong>. Fjalëkalimin e ndërron dhe llogarinë e fshin vetë te <strong>Llogaria ime</strong>, duke klikuar emrin tënd lart. Për të tjerat, na shkruaj te kontakti më lart.</p>
 <p>Në Kosovë këto të drejta i mbron Ligji Nr. 06/L-082 për Mbrojtjen e të Dhënave Personale. Ankesë mund të bësh te <a href="https://aip.rks-gov.net/" rel="noopener">Agjencia për Informim dhe Privatësi</a>.</p>
 
 <h2>7. Të miturit</h2>

@@ -19,7 +19,10 @@ if (is_post()) {
     $blocked = too_many_attempts('login:' . $email);
     $user = $blocked ? null : db_one('SELECT id, name, password, role FROM users WHERE email = ?', [$email]);
 
-    if ($user && password_verify($password, $user['password'])) {
+    $valid = $user && password_verify($password, $user['password']);
+
+    // Në hosting admini kyçet vetëm nga linku i tij (admin_login.php).
+    if ($valid && !(is_hosted() && $user['role'] === 'admin')) {
         if (password_needs_rehash($user['password'], PASSWORD_DEFAULT)) {
             db_run('UPDATE users SET password = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $user['id']]);
         }

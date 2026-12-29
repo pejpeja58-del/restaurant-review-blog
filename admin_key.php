@@ -40,7 +40,7 @@ page_header('Çelësi i adminit');
             <?= csrf_field() ?>
             <label class="field">
                 <span>Çelësi</span>
-                <input type="password" name="admin_key" autocomplete="off" required>
+                <input type="text" name="admin_key" autocomplete="off" autocapitalize="off" spellcheck="false" required>
             </label>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Vazhdo</button>

@@ -94,7 +94,7 @@ if (!$installed && !$keyMissing && is_post()) {
     if (!$errors) {
         install($email, $password);
         flash('Instalimi përfundoi. Hyr me email-in dhe fjalëkalimin që zgjodhe.');
-        redirect('login.php');
+        redirect(is_hosted() ? 'admin_login.php' : 'login.php');
     }
 }
 
@@ -122,7 +122,7 @@ page_header('Instalimi');
                 <?php if ($needsKey): ?>
                     <label class="field">
                         <span>Çelësi i adminit</span>
-                        <input type="password" name="admin_key" autocomplete="off" required>
+                        <input type="text" name="admin_key" autocomplete="off" autocapitalize="off" spellcheck="false" required>
                         <small class="hint">Vlera e ADMIN_KEY që vendose te Wasmer.</small>
                     </label>
                 <?php endif; ?>

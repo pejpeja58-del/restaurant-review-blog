@@ -11,6 +11,7 @@ function admin_header(string $title, string $active = ''): void
         'categories'  => ['categories.php', 'Kategoritë'],
         'reviews'     => ['reviews.php', 'Vlerësimet'],
         'posts'       => ['posts.php', 'Blogu'],
+        'link'        => ['link.php', 'Linku i hyrjes'],
     ];
     ?>
 <!doctype html>
